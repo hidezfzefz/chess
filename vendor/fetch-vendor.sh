@@ -27,10 +27,13 @@ import hashlib, json, os, subprocess, sys
 
 manifest, dest, base = sys.argv[1:4]
 hashes = {f["path"]: f["sha256"] for f in json.load(open(manifest))["files"]}
+# adapter.mjs, search.mjs and worker.mjs are not downloaded: this repository
+# keeps its own copies (GPU support in worker.mjs, provider in adapter.mjs and
+# search.mjs). They are already in vendor/lc0/ after a git clone.
 want = [
     "CHESS-LICENSE.txt", "GPL-3.0.txt", "MAIA-LICENSE.txt", "README.md",
-    "adapter.mjs", "chess.mjs", "encoder.mjs", "maia-1900.onnx",
-    "neural.mjs", "policy-map.mjs", "search.mjs", "worker.mjs",
+    "chess.mjs", "encoder.mjs", "maia-1900.onnx",
+    "neural.mjs", "policy-map.mjs",
     "runtime/ORT-LICENSE.txt", "runtime/ort-wasm-simd-threaded.mjs",
     "runtime/ort-wasm-simd-threaded.wasm", "runtime/ort.wasm.min.mjs",
     "source/maia-1900.pb.gz", "source/native-raw-output.patch",

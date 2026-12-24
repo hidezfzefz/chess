@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Downloads the two chess engines into vendor/ and checks every SHA-256.
 #
-#   vendor/lc0/       Lc0 (Maia 1900 network, browser PUCT engine, ONNX Runtime Web)
+#   vendor/lc0/       Lc0 (Maia 1900 network, browser PUCT engine, ONNX Runtime Web
+#                     CPU and GPU/WebGPU builds)
 #   vendor/stockfish/ Stockfish 19 lite single (npm package stockfish@19.0.2)
 #
 # Run from any folder:  bash vendor/fetch-vendor.sh
@@ -16,7 +17,7 @@ LC0_MANIFEST_SHA="06541e788b67c41fea807b23068a73f309bcc5e20811a1d7b4bcb58867e892
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-echo "1/2 Lc0 (Maia 1900, about 19 MB)"
+echo "1/3 Lc0 (Maia 1900, about 19 MB)"
 curl -fsSL --retry 3 "$LC0_BASE/manifest.json" -o "$TMP/manifest.json"
 echo "$LC0_MANIFEST_SHA  $TMP/manifest.json" | sha256sum -c -
 mkdir -p "$ROOT/vendor/lc0" "$ROOT/vendor/stockfish"
@@ -57,7 +58,6 @@ for rel in want:
 print("  all Lc0 files match the manifest")
 PY
 
-echo "2/2 Stockfish 19 lite single"
 fetch() {
   local url="$1" out="$2" sum="$3"
   if [ ! -f "$out" ] || ! echo "$sum  $out" | sha256sum -c - > /dev/null 2>&1; then
@@ -66,6 +66,22 @@ fetch() {
   fi
   echo "$sum  $out" | sha256sum -c -
 }
+
+# GPU (WebGPU) runtime for Lc0. These ONNX Runtime Web 1.31.1 files are not in
+# the Lc0 manifest above (1.24.1); their SHA-256 hashes are pinned here.
+echo "2/3 ONNX Runtime Web GPU runtime (about 27 MB, used when a phone GPU is found)"
+ORT_GPU_BASE="https://unpkg.com/onnxruntime-web@1.31.1/dist"
+fetch "$ORT_GPU_BASE/ort.webgpu.min.mjs" \
+  "$ROOT/vendor/lc0/runtime/ort.webgpu.min.mjs" \
+  "329cd956772397a1aedd668e911195d39afefb182f6fc14aafa4f08ac8d8f379"
+fetch "$ORT_GPU_BASE/ort-wasm-simd-threaded.asyncify.mjs" \
+  "$ROOT/vendor/lc0/runtime/ort-wasm-simd-threaded.asyncify.mjs" \
+  "59cf781530e1a16df2a291d78798e3ec1152467edaec402d6f9599d85047c302"
+fetch "$ORT_GPU_BASE/ort-wasm-simd-threaded.asyncify.wasm" \
+  "$ROOT/vendor/lc0/runtime/ort-wasm-simd-threaded.asyncify.wasm" \
+  "ca319e9539cd0f1e291cf56074760121eaf39650f5dbf84b6e52c07f4b2944ec"
+
+echo "3/3 Stockfish 19 lite single"
 fetch "$SF_BASE/bin/stockfish-19-lite-single.js" \
   "$ROOT/vendor/stockfish/stockfish-19-lite-single.js" \
   "2ecba87750dc4dbd47085c1975610980f0cedba87ebab2e47a91f43ba5c3404c"

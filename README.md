@@ -15,6 +15,10 @@ A chess game for the browser and for Android phones.
 
 The Android app is a small Kotlin shell. It serves the bundled game files on `127.0.0.1` and shows them in a full-screen WebView. The chess rules and both engines are the same JavaScript and WASM code as the web version.
 
+### GPU use
+
+Lc0 runs on the phone GPU (WebGPU) when the phone and its Android System WebView support it (Android 12 or newer, current WebView, Vulkan GPU). On load it checks the GPU answer against two fixed CPU answers. If they differ, or when there is no GPU, Lc0 uses the CPU instead. The note under the board shows `Lc0 is ready (GPU)` or `Lc0 is ready (CPU)`. Stockfish 19 has no GPU version and always runs on the CPU.
+
 ## Play in a browser
 
 The game is plain HTML, CSS and JavaScript with no build step:
@@ -57,4 +61,5 @@ node test-review.js   # PGN parsing, accuracy score, Lc0 scores to centipawns
 ## Engines and licences
 
 - Stockfish 19 lite single from npm `stockfish@19.0.2` (GPL-3.0). Licence text in `vendor/stockfish/COPYING.txt` after the fetch.
-- Lc0 browser engine (Maia 1900 network, browser PUCT search, ONNX Runtime Web 1.24.1) from [BD-Chess/mdlxdcc-ai8-lab](https://github.com/BD-Chess/mdlxdcc-ai8-lab), branch `lab/bootstrap-r1`. GPL-3.0-or-later; see the licence files in `vendor/lc0/` after the fetch.
+- Lc0 browser engine (Maia 1900 network, browser PUCT search, ONNX Runtime Web 1.24.1 for the CPU path) from [BD-Chess/mdlxdcc-ai8-lab](https://github.com/BD-Chess/mdlxdcc-ai8-lab), branch `lab/bootstrap-r1`. GPL-3.0-or-later; see the licence files in `vendor/lc0/` after the fetch.
+- Lc0 GPU path: ONNX Runtime Web 1.31.1 from npm `onnxruntime-web@1.31.1` (MIT). Its WebGPU backend gives the same answers as the CPU path.

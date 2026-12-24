@@ -11,6 +11,11 @@ on:
 permissions:
   contents: write
 
+# One build at a time, so two pushes do not upload the APK at the same time.
+concurrency:
+  group: android-apk
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest

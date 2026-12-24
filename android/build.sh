@@ -36,7 +36,7 @@ rm -rf "$OUT"
 mkdir -p "$OUT/assets/www" "$OUT/res" "$OUT/dex" "$OUT/classes" "$ROOT/files"
 
 echo "1/7 Copy the game files into the app assets"
-cp "$ROOT/index.html" "$ROOT/style.css" "$ROOT/app.js" "$ROOT/engine.js" "$ROOT/review.js" "$ROOT/engine-client.js" "$OUT/assets/www/"
+cp "$ROOT/index.html" "$ROOT/style.css" "$ROOT/app.js" "$ROOT/engine.js" "$ROOT/review.js" "$ROOT/engine-client.js" "$ROOT/gpu-note.js" "$OUT/assets/www/"
 cp -r "$ROOT/vendor" "$OUT/assets/www/vendor"
 
 echo "2/7 Compile the Kotlin code"

@@ -1,0 +1,61 @@
+name: Build Android APK
+
+# Builds files/chess-phone.apk on every push to main and attaches it to the
+# "v1.0.0" release. You can also run it by hand from the Actions tab.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install the Kotlin compiler
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/kotlin.zip" \
+            https://github.com/JetBrains/kotlin/releases/download/v2.0.21/kotlin-compiler-2.0.21.zip
+          unzip -q "$RUNNER_TEMP/kotlin.zip" -d "$RUNNER_TEMP"
+          echo "KOTLIN_HOME=$RUNNER_TEMP/kotlinc" >> "$GITHUB_ENV"
+
+      - name: Download Stockfish 19 and Lc0 (check SHA-256)
+        run: bash vendor/fetch-vendor.sh
+
+      - name: Run the rule and review tests
+        run: |
+          node test-engine.js
+          node test-review.js
+
+      - name: Build and sign the APK
+        run: bash android/build.sh
+
+      - name: Upload the APK as a build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: chess-phone-apk
+          path: files/chess-phone.apk
+
+      - name: Attach the APK to the v1.0.0 release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v1.0.0 > /dev/null 2>&1; then
+            gh release upload v1.0.0 files/chess-phone.apk --clobber
+          else
+            gh release create v1.0.0 files/chess-phone.apk \
+              --title "Chess 1.0 for Android" \
+              --notes "Install chess-phone.apk on an Android 8+ phone. The game plays Stockfish 19 or Lc0, and reviews PGN games with an accuracy score, evaluation graph and mistake list."
+          fi

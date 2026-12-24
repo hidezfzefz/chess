@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chess vs Stockfish 19 or Lc0</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <section class="left">
+      <header class="head">
+        <h1>Chess</h1>
+        <p id="headText">Play against Stockfish 19 or Lc0, or two players on one board. Click a piece, then click where it should go.</p>
+      </header>
+      <div id="boardWrap" class="board-wrap">
+        <canvas id="board" width="640" height="640" aria-label="Chess board"></canvas>
+        <div id="promo" class="promo hidden">
+          <div class="promo-box">
+            <div class="promo-title">Promote pawn to</div>
+            <div class="promo-opts" id="promoOpts"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <div id="playView" class="view">
+        <div class="field">
+          <div class="field-label">Opponent</div>
+          <div class="seg three" id="oppSeg">
+            <button type="button" data-opp="engine" class="on">Stockfish 19</button>
+            <button type="button" data-opp="lc0">Lc0</button>
+            <button type="button" data-opp="human">Two players</button>
+          </div>
+        </div>
+
+        <div class="field" id="sideField">
+          <div class="field-label">You play</div>
+          <div class="seg" id="sideSeg">
+            <button type="button" data-side="w" class="on">White</button>
+            <button type="button" data-side="b">Black</button>
+          </div>
+        </div>
+
+        <div class="field" id="levelField">
+          <div class="field-label" id="levelLabel">Stockfish strength</div>
+          <div class="seg four" id="levelSeg">
+            <button type="button" data-level="casual">Casual</button>
+            <button type="button" data-level="club" class="on">Club</button>
+            <button type="button" data-level="strong">Strong</button>
+            <button type="button" data-level="max">Max</button>
+          </div>
+        </div>
+
+        <div class="status" id="statusBox">
+          <span class="dot" id="statusDot"></span>
+          <span id="statusText">White to move</span>
+        </div>
+
+        <div class="engine-note" id="engineNote">Loading Stockfish 19...</div>
+
+        <div class="eval hidden" id="evalBox">
+          <div class="eval-head">
+            <span>Evaluation</span>
+            <span id="evalNum">...</span>
+          </div>
+          <div class="eval-bar">
+            <div class="eval-white" id="evalWhite"></div>
+          </div>
+        </div>
+
+        <div class="moves-head">Moves</div>
+        <div id="moves" class="moves"></div>
+
+        <div class="actions">
+          <button id="undoBtn" type="button" class="btn secondary">Undo</button>
+          <button id="hintBtn" type="button" class="btn secondary">Hint</button>
+          <button id="newBtn" type="button" class="btn">New game</button>
+        </div>
+
+        <button id="reviewBtn" type="button" class="btn secondary wide">Review a chess.com game</button>
+      </div>
+
+      <div id="reviewView" class="view hidden">
+        <div class="rv-head">
+          <div class="rv-head-txt">
+            <div class="rv-title">Game review</div>
+            <div class="rv-sub" id="rvGame"></div>
+          </div>
+          <button id="rvExit" type="button" class="btn secondary tiny">Close</button>
+        </div>
+
+        <div class="rv-status" id="rvStatus">
+          <div class="rv-status-main" id="rvStatusMain">Start of the game</div>
+          <div class="rv-status-sub" id="rvStatusSub"></div>
+        </div>
+
+        <div class="rv-progress hidden" id="rvProgress">
+          <div class="rv-progress-head">
+            <span id="rvProgressLabel">Stockfish is checking the moves</span>
+            <span id="rvProgressNum">0 / 0</span>
+          </div>
+          <div class="rv-bar"><div class="rv-bar-fill" id="rvBarFill"></div></div>
+          <div class="rv-progress-sub">You can close the review at any time.</div>
+        </div>
+
+        <div class="eval">
+          <div class="eval-head">
+            <span>Evaluation</span>
+            <span id="rvEvalNum">...</span>
+          </div>
+          <div class="eval-bar">
+            <div class="eval-white" id="rvEvalWhite"></div>
+          </div>
+        </div>
+
+        <div class="rv-graph-wrap hidden" id="rvGraphWrap">
+          <div class="rv-graph-head">
+            <span>Evaluation graph</span>
+            <span class="rv-graph-hint" id="rvGraphHint">Dots are your mistakes</span>
+          </div>
+          <svg id="rvGraph" class="rv-graph" viewBox="0 0 268 84" preserveAspectRatio="none" role="img" aria-label="Evaluation graph"></svg>
+        </div>
+
+        <div class="rv-summary hidden" id="rvSummary"></div>
+
+        <div class="rv-mistakes-wrap hidden" id="rvMistakesWrap">
+          <div class="moves-head" id="rvMistakesHead">Your mistakes</div>
+          <div class="rv-mistakes" id="rvMistakes"></div>
+        </div>
+
+        <div class="moves-head">Moves</div>
+        <div id="rvMoves" class="moves rv-moves"></div>
+
+        <div class="actions">
+          <button id="rvPrev" type="button" class="btn secondary">&#9664; Back</button>
+          <button id="rvNext" type="button" class="btn secondary">Next &#9654;</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div id="pgnModal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-title">Review a chess.com game</div>
+      <p class="modal-text">On Chess.com, open the game and click <b>Share</b>, then <b>Copy PGN</b>. Paste the text below. Pick the engine, and it will check every move and mark your mistakes.</p>
+      <textarea id="pgnInput" spellcheck="false" placeholder='[Event "Live Chess"]&#10;...&#10;&#10;1. e4 e5 2. Nf3 Nc6 ...'></textarea>
+      <div class="field">
+        <div class="field-label">You played</div>
+        <div class="seg" id="pgnSideSeg">
+          <button type="button" data-pgnside="w" class="on">White</button>
+          <button type="button" data-pgnside="b">Black</button>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label">Review with</div>
+        <div class="seg" id="pgnEngineSeg">
+          <button type="button" data-reviewer="engine" class="on">Stockfish 19</button>
+          <button type="button" data-reviewer="lc0">Lc0</button>
+        </div>
+      </div>
+      <div class="modal-err hidden" id="pgnError"></div>
+      <div class="modal-actions">
+        <button id="pgnSample" type="button" class="btn secondary">Try a sample</button>
+        <button id="pgnCancel" type="button" class="btn secondary">Cancel</button>
+        <button id="pgnStart" type="button" class="btn">Review game</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="engine.js"></script>
+  <script src="review.js"></script>
+  <script src="engine-client.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
